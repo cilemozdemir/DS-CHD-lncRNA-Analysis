@@ -2,8 +2,7 @@
 # Circulating lncRNAs (LIPCAR, NEAT1, MALAT1) in children with Down syndrome
 # DS-CHD (septal defect) vs DS-Control: exploratory case-control analysis
 # 
-#
-#
+# 
 #   * the number of valid measurements is reported for every analysis (available-case)
 #   * missing-data checks (by group and by sex)
 #   * Table 1 uses Fisher's exact test for sex; age computed from years + months
@@ -89,27 +88,27 @@ table1 <- data.frame(
   DS_Control = sprintf("%d (%.1f)", sex_tab["DS-Control", ], 100 * sex_tab["DS-Control", ] / sum(sex_tab["DS-Control", ])),
   p = c(sprintf("%.4f (Fisher)", fisher.test(sex_tab)$p.value), ""))
 if (has_age) table1 <- rbind(data.frame(Variable = "Age, years, median (IQR)",
-                                        DS_CHD = med_iqr(data$age_y[data$case == 1]), DS_Control = med_iqr(data$age_y[data$case == 0]),
-                                        p = sprintf("%.3f (Mann-Whitney)", wt(data$age_y, data$grp))), table1)
+  DS_CHD = med_iqr(data$age_y[data$case == 1]), DS_Control = med_iqr(data$age_y[data$case == 0]),
+  p = sprintf("%.3f (Mann-Whitney)", wt(data$age_y, data$grp))), table1)
 if (has_pnp) table1 <- rbind(table1, data.frame(Variable = "PNP, median (IQR)",
-                                                DS_CHD = paste0(med_iqr(data$PNP[data$case == 1]), "; n=", sum(!is.na(data$PNP[data$case == 1]))),
-                                                DS_Control = paste0(med_iqr(data$PNP[data$case == 0]), "; n=", sum(!is.na(data$PNP[data$case == 0]))),
-                                                p = sprintf("%.3f (Mann-Whitney)", wt(data$PNP, data$grp))))
+  DS_CHD = paste0(med_iqr(data$PNP[data$case == 1]), "; n=", sum(!is.na(data$PNP[data$case == 1]))),
+  DS_Control = paste0(med_iqr(data$PNP[data$case == 0]), "; n=", sum(!is.na(data$PNP[data$case == 0]))),
+  p = sprintf("%.3f (Mann-Whitney)", wt(data$PNP, data$grp))))
 cat("\n--- Table 1 ---\n"); print(table1)
 write.csv(table1, "results/table1_demographics.csv", row.names = FALSE)
 
 # 5. Normality (descriptive; justifies non-parametric tests) ---------------------
 normality <- data %>% group_by(grp) %>% summarise(across(all_of(unname(markers)),
-                                                         ~ if (sum(!is.na(.x)) >= 3) shapiro.test(.x[!is.na(.x)])$p.value else NA_real_, .names = "{.col}_Shapiro_p"))
+  ~ if (sum(!is.na(.x)) >= 3) shapiro.test(.x[!is.na(.x)])$p.value else NA_real_, .names = "{.col}_Shapiro_p"))
 print(normality); write.csv(normality, "results/normality_test_results.csv", row.names = FALSE)
 
 # 6. Table 2: group comparison (available cases, Mann-Whitney) -------------------
 table2 <- do.call(rbind, lapply(names(markers), function(m) {
   x <- data[[markers[[m]]]]; d <- !is.na(x)
   data.frame(lncRNA = m,
-             n_CHD = sum(d & data$case == 1), `DS-CHD median (IQR)` = med_iqr(x[data$case == 1]),
-             n_Control = sum(d & data$case == 0), `DS-Control median (IQR)` = med_iqr(x[data$case == 0]),
-             p = round(wt(x[d], data$grp[d]), 3), check.names = FALSE)
+    n_CHD = sum(d & data$case == 1), `DS-CHD median (IQR)` = med_iqr(x[data$case == 1]),
+    n_Control = sum(d & data$case == 0), `DS-Control median (IQR)` = med_iqr(x[data$case == 0]),
+    p = round(wt(x[d], data$grp[d]), 3), check.names = FALSE)
 }))
 cat("\n--- Table 2 ---\n"); print(table2)
 write.csv(table2, "results/table2_group_comparison.csv", row.names = FALSE)
@@ -120,12 +119,12 @@ sex_effects <- do.call(rbind, lapply(names(markers), function(m) {
   x <- data[[markers[[m]]]]
   ctrl <- data$case == 0 & !is.na(x); fem <- data$gender == "Female" & !is.na(x)
   data.frame(lncRNA = m,
-             sex_all_p      = wt(x[!is.na(x)], data$gender[!is.na(x)]),
-             sex_controls_p = wt(x[ctrl], data$gender[ctrl]),
-             male_med_all = median(x[data$gender == "Male"], na.rm = TRUE),
-             female_med_all = median(x[data$gender == "Female"], na.rm = TRUE),
-             CHD_vs_Ctrl_females_p = wt(x[fem], data$grp[fem]),
-             CHD_females_median = median(x[fem & data$case == 1]), Control_females_median = median(x[fem & data$case == 0]))
+    sex_all_p      = wt(x[!is.na(x)], data$gender[!is.na(x)]),
+    sex_controls_p = wt(x[ctrl], data$gender[ctrl]),
+    male_med_all = median(x[data$gender == "Male"], na.rm = TRUE),
+    female_med_all = median(x[data$gender == "Female"], na.rm = TRUE),
+    CHD_vs_Ctrl_females_p = wt(x[fem], data$grp[fem]),
+    CHD_females_median = median(x[fem & data$case == 1]), Control_females_median = median(x[fem & data$case == 0]))
 }))
 cat("\n--- Sex effects (all / controls only / females only) ---\n"); print(sex_effects)
 write.csv(sex_effects, "results/sex_sensitivity_lncRNAs.csv", row.names = FALSE)
@@ -166,18 +165,18 @@ cat("\nLIPCAR AUC, females only:", round(auc(roc_fem), 3), " (n CHD =", sum(fem$
 
 # 7.5 Correlations with age and natriuretic peptide
 cor_one <- function(x, y) { ok <- complete.cases(x, y)
-if (sum(ok) < 4) return(c(rho = NA, p = NA, n = sum(ok)))
-ct <- suppressWarnings(cor.test(x[ok], y[ok], method = "spearman")); c(rho = unname(ct$estimate), p = ct$p.value, n = sum(ok)) }
+  if (sum(ok) < 4) return(c(rho = NA, p = NA, n = sum(ok)))
+  ct <- suppressWarnings(cor.test(x[ok], y[ok], method = "spearman")); c(rho = unname(ct$estimate), p = ct$p.value, n = sum(ok)) }
 cors <- list()
 for (m in names(markers)) {
   x <- data[[markers[[m]]]]
   if (has_age) { cors[[paste(m, "age, all")]] <- cor_one(x, data$age_y)
-  cors[[paste(m, "age, DS-CHD")]] <- cor_one(x[data$case == 1], data$age_y[data$case == 1]) }
+                 cors[[paste(m, "age, DS-CHD")]] <- cor_one(x[data$case == 1], data$age_y[data$case == 1]) }
   if (has_pnp) { cors[[paste(m, "PNP, all")]] <- cor_one(x, data$PNP)
-  cors[[paste(m, "PNP, DS-CHD")]] <- cor_one(x[data$case == 1], data$PNP[data$case == 1]) }
+                 cors[[paste(m, "PNP, DS-CHD")]] <- cor_one(x[data$case == 1], data$PNP[data$case == 1]) }
 }
 if (length(cors)) { cor_tab <- as.data.frame(do.call(rbind, cors)); cat("\n--- Spearman correlations ---\n"); print(cor_tab)
-write.csv(cor_tab, "results/spearman_correlations.csv") }
+  write.csv(cor_tab, "results/spearman_correlations.csv") }
 
 # 8. ROC analysis ----------------------------------------------------------------
 # higher expression is taken as predictive of DS-CHD (direction "<"); AUC < 0.5
@@ -192,10 +191,10 @@ youden <- function(r) {
 roc_row <- function(r, label, nc, nk, cutoff = TRUE) {
   ci <- boot_ci(r); y <- if (cutoff) youden(r) else NULL
   data.frame(Marker = label, n_CHD = nc, n_Control = nk,
-             AUC_95CI = sprintf("%.2f (%.2f-%.2f)", as.numeric(auc(r)), ci[1], ci[2]),
-             Cutoff = if (cutoff) round(y$threshold, 3) else NA,
-             Sens_pct = if (cutoff) round(100 * y$sensitivity, 1) else NA,
-             Spec_pct = if (cutoff) round(100 * y$specificity, 1) else NA)
+    AUC_95CI = sprintf("%.2f (%.2f-%.2f)", as.numeric(auc(r)), ci[1], ci[2]),
+    Cutoff = if (cutoff) round(y$threshold, 3) else NA,
+    Sens_pct = if (cutoff) round(100 * y$sensitivity, 1) else NA,
+    Spec_pct = if (cutoff) round(100 * y$specificity, 1) else NA)
 }
 
 # 8.1 Available-case ROC per marker
@@ -279,9 +278,9 @@ roc_plot <- function(df, title) ggplot(df, aes(fpr, tpr, colour = curve, linetyp
   geom_step(linewidth = 0.8) + geom_abline(slope = 1, intercept = 0, linetype = "dotted") +
   coord_equal() + labs(title = title, x = "1 - Specificity", y = "Sensitivity", colour = NULL, linetype = NULL) +
   theme_classic(base_size = 10) + theme(legend.position = c(0.97, 0.03), legend.justification = c(1, 0),
-                                        legend.text = element_text(size = 7.5), plot.title = element_text(size = 9))
-fig2 <- ggarrange(roc_plot(a_df, "(a) Individual lncRNAs (available cases)"),
-                  roc_plot(b_df, sprintf("(b) Complete cases (%d DS-CHD / %d DS-Control)", n1, n0)), ncol = 2)
+                                         legend.text = element_text(size = 7.5), plot.title = element_text(size = 9))
+fig2 <- ggarrange(roc_plot(a_df, "(a)"),
+                  roc_plot(b_df, "(b)"), ncol = 2)
 ggsave("results/Figure2_ROC.png", fig2, width = 8.4, height = 4, dpi = 300)
 
 # 10. Session info for reproducibility ------------------------------------------------
